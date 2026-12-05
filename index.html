@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="대한민국 주요 명산 및 전 세계 산악 날씨, 고도별 기온/체감온도, 풍속, 등산 안전 지수 실시간 검색 PWA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>산악날씨 Pro - 고도별 기상 & 등산 안전 예보</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon">⛰️</span>
+        <div>
+          <h1>산악날씨 <span class="badge">PWA</span></h1>
+          <p class="subtitle">정상 고도 보정 실시간 산악 기상 예보</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn-install hidden" title="앱 설치">📲 앱 설치</button>
+        <span id="offlineBadge" class="offline-badge hidden">오프라인 모드</span>
+      </div>
+    </header>
+
+    <!-- Search & Quick Chips -->
+    <section class="search-section">
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="산 이름 또는 지역 검색 (예: 한라산, 설악산, 북한산, 지리산, 후지산...)"
+          autocomplete="off"
+        />
+        <button id="searchBtn" aria-label="검색">검색</button>
+      </div>
+      <div id="searchResultsDropdown" class="dropdown hidden"></div>
+
+      <div class="quick-peaks">
+        <span class="quick-label">주요 명산:</span>
+        <div class="chip-list" id="presetChips"></div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="weatherContent" class="weather-content">
+      <!-- Status / Loading -->
+      <div id="statusMessage" class="status-card">
+        <div class="spinner"></div>
+        <p>산악 기상 데이터를 불러오는 중...</p>
+      </div>
+
+      <!-- Weather Dashboard -->
+      <div id="dashboard" class="dashboard hidden">
+        <!-- Hero Card -->
+        <section class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="location-meta">
+                <span id="peakRegion" class="region-tag">강원도</span>
+                <span id="peakElevation" class="elevation-tag">해발 1,708m</span>
+              </div>
+              <h2 id="peakName" class="peak-title">설악산 대청봉</h2>
+              <p id="updateTime" class="update-time">업데이트: --</p>
+            </div>
+            <button id="favBtn" class="btn-fav" title="즐겨찾기 추가/해제">☆</button>
+          </div>
+
+          <div class="hero-main">
+            <div class="temp-block">
+              <span id="weatherIcon" class="weather-emoji">⛅</span>
+              <div>
+                <div class="temp-row">
+                  <span id="currentTemp" class="temp-value">--</span><span class="temp-unit">°C</span>
+                </div>
+                <p id="weatherDesc" class="weather-desc">--</p>
+              </div>
+            </div>
+
+            <div class="safety-box" id="safetyBox">
+              <span class="safety-label">산행 안전 지수</span>
+              <strong id="safetyLevel" class="safety-level">양호</strong>
+              <p id="safetyAdvice" class="safety-advice">등산하기 좋은 날씨입니다.</p>
+            </div>
+          </div>
+
+          <!-- Key Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">정상 체감온도</span>
+              <strong id="apparentTemp" class="metric-value">--°C</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">풍속 / 돌풍</span>
+              <strong id="windInfo" class="metric-value">-- m/s</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">강수확률 / 습도</span>
+              <strong id="precipHumidity" class="metric-value">--% / --%</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">일출 / 일몰</span>
+              <strong id="sunTimes" class="metric-value">--:-- / --:--</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Altitude Comparison Card -->
+        <section class="card altitude-card">
+          <div class="card-header">
+            <h3>🏔️ 고도별 기온 & 체감온도 추정</h3>
+            <span class="hint">기온 감률(0.65°C/100m) 및 풍속 반영</span>
+          </div>
+          <div id="altitudeList" class="altitude-list"></div>
+        </section>
+
+        <!-- Hourly Forecast -->
+        <section class="card">
+          <div class="card-header">
+            <h3>🕒 시간별 산악 예보 (24시간)</h3>
+          </div>
+          <div id="hourlyScroll" class="hourly-scroll"></div>
+        </section>
+
+        <!-- 7-Day Forecast -->
+        <section class="card">
+          <div class="card-header">
+            <h3>📅 주간 산악 기상 예보 (7일)</h3>
+          </div>
+          <div id="dailyList" class="daily-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Favorites Drawer/Section -->
+    <section class="card favorites-card">
+      <div class="card-header">
+        <h3>⭐ 즐겨찾는 산</h3>
+      </div>
+      <div id="favoritesList" class="favorites-list">
+        <p class="empty-text">즐겨찾기한 산이 없습니다. 상단 ☆ 버튼을 눌러 추가하세요.</p>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>데이터 제공: Open-Meteo 고해상도 수치예보 모델 (고도 DEM 자동 보정)</p>
+      <p class="disclaimer">※ 산악 기상은 급변할 수 있으므로 실제 산행 전 기상청 특보 및 국립공원 탐방로 통제 여부를 반드시 확인하세요.</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
